@@ -2,6 +2,14 @@
   "name": "otel-privacy-proxy",
   "private": true,
   "license": "AGPL-3.0-or-later",
+  "author": {
+    "name": "phi",
+    "url": "https://github.com/phi-friday"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phi-friday/otel-privacy-proxy.git"
+  },
   "type": "module",
   "scripts": {
     "start": "bun src/server.ts",
