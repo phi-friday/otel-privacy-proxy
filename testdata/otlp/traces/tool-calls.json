@@ -1,0 +1,778 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "claude-code"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "name": "claude_code.llm_request",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f000000000000001",
+              "parentSpanId": "f000000000000002",
+              "kind": 1,
+              "startTimeUnixNano": "1700000000000000000",
+              "endTimeUnixNano": "1700000000013071500",
+              "status": {
+                "code": 0
+              },
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"private_definition\":\"fixture-tool-1\"}]"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 12
+                  }
+                },
+                {
+                  "key": "input_tokens",
+                  "value": {
+                    "intValue": 213
+                  }
+                },
+                {
+                  "key": "output_tokens",
+                  "value": {
+                    "intValue": 9
+                  }
+                },
+                {
+                  "key": "success",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "request_id",
+                  "value": {
+                    "stringValue": "id_3"
+                  }
+                },
+                {
+                  "key": "stop_reason",
+                  "value": {
+                    "stringValue": "tool_use"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "claude_code.tool.blocked_on_user",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f000000000000003",
+              "parentSpanId": "f000000000000004",
+              "kind": 1,
+              "startTimeUnixNano": "1700000000010000000",
+              "endTimeUnixNano": "1700000000019509500",
+              "status": {
+                "code": 0
+              },
+              "attributes": [
+                {
+                  "key": "tool_name",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "tool_name_safe",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "tool_use_id",
+                  "value": {
+                    "stringValue": "id_5"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "id_5"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 9
+                  }
+                }
+              ]
+            },
+            {
+              "name": "claude_code.tool.execution",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f000000000000005",
+              "parentSpanId": "f000000000000004",
+              "kind": 1,
+              "startTimeUnixNano": "1700000000020000000",
+              "endTimeUnixNano": "1700000000031488708",
+              "status": {
+                "code": 0
+              },
+              "attributes": [
+                {
+                  "key": "tool_name",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "tool_name_safe",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "tool_use_id",
+                  "value": {
+                    "stringValue": "id_5"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "id_5"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 11
+                  }
+                },
+                {
+                  "key": "success",
+                  "value": {
+                    "boolValue": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "claude_code.tool",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f000000000000004",
+              "parentSpanId": "f000000000000002",
+              "kind": 1,
+              "startTimeUnixNano": "1700000000010000000",
+              "endTimeUnixNano": "1700000000031501500",
+              "status": {
+                "code": 0
+              },
+              "attributes": [
+                {
+                  "key": "tool_name",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "tool_name_safe",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "file_path",
+                  "value": {
+                    "stringValue": "fixture-path"
+                  }
+                },
+                {
+                  "key": "tool_use_id",
+                  "value": {
+                    "stringValue": "id_5"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "id_5"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 21
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "name": "tool.output",
+                  "timeUnixNano": "1700000000031343833",
+                  "attributes": [
+                    {
+                      "key": "file_path",
+                      "value": {
+                        "stringValue": "fixture-path"
+                      }
+                    },
+                    {
+                      "key": "content",
+                      "value": {
+                        "stringValue": "fixture-output"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "claude_code.tool.blocked_on_user",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f000000000000006",
+              "parentSpanId": "f000000000000007",
+              "kind": 1,
+              "startTimeUnixNano": "1700000000038000000",
+              "endTimeUnixNano": "1700000000039101625",
+              "status": {
+                "code": 0
+              },
+              "attributes": [
+                {
+                  "key": "tool_name",
+                  "value": {
+                    "stringValue": "fixture-tool-2"
+                  }
+                },
+                {
+                  "key": "tool_name_safe",
+                  "value": {
+                    "stringValue": "fixture-tool-2"
+                  }
+                },
+                {
+                  "key": "tool_use_id",
+                  "value": {
+                    "stringValue": "id_6"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "id_6"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 1
+                  }
+                }
+              ]
+            },
+            {
+              "name": "claude_code.llm_request",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f000000000000008",
+              "parentSpanId": "f000000000000002",
+              "kind": 1,
+              "startTimeUnixNano": "1700000000036000000",
+              "endTimeUnixNano": "1700000000040201958",
+              "status": {
+                "code": 0
+              },
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"private_definition\":\"fixture-tool-1\"}]"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 4
+                  }
+                },
+                {
+                  "key": "input_tokens",
+                  "value": {
+                    "intValue": 213
+                  }
+                },
+                {
+                  "key": "output_tokens",
+                  "value": {
+                    "intValue": 9
+                  }
+                },
+                {
+                  "key": "success",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "request_id",
+                  "value": {
+                    "stringValue": "id_7"
+                  }
+                },
+                {
+                  "key": "stop_reason",
+                  "value": {
+                    "stringValue": "tool_use"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "claude_code.tool.execution",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f000000000000009",
+              "parentSpanId": "f000000000000007",
+              "kind": 1,
+              "startTimeUnixNano": "1700000000039000000",
+              "endTimeUnixNano": "1700000000057032916",
+              "status": {
+                "code": 0
+              },
+              "attributes": [
+                {
+                  "key": "tool_name",
+                  "value": {
+                    "stringValue": "fixture-tool-2"
+                  }
+                },
+                {
+                  "key": "tool_name_safe",
+                  "value": {
+                    "stringValue": "fixture-tool-2"
+                  }
+                },
+                {
+                  "key": "tool_use_id",
+                  "value": {
+                    "stringValue": "id_6"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "id_6"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 18
+                  }
+                },
+                {
+                  "key": "success",
+                  "value": {
+                    "boolValue": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "claude_code.tool",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f000000000000007",
+              "parentSpanId": "f000000000000002",
+              "kind": 1,
+              "startTimeUnixNano": "1700000000038000000",
+              "endTimeUnixNano": "1700000000057213875",
+              "status": {
+                "code": 0
+              },
+              "attributes": [
+                {
+                  "key": "tool_name",
+                  "value": {
+                    "stringValue": "fixture-tool-2"
+                  }
+                },
+                {
+                  "key": "tool_name_safe",
+                  "value": {
+                    "stringValue": "fixture-tool-2"
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "fixture-tool-2"
+                  }
+                },
+                {
+                  "key": "tool_use_id",
+                  "value": {
+                    "stringValue": "id_6"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "id_6"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 19
+                  }
+                }
+              ]
+            },
+            {
+              "name": "claude_code.llm_request",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f00000000000000a",
+              "parentSpanId": "f000000000000002",
+              "kind": 1,
+              "startTimeUnixNano": "1700000000059000000",
+              "endTimeUnixNano": "1700000000061421291",
+              "status": {
+                "code": 0
+              },
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"private_definition\":\"fixture-tool-1\"}]"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 2
+                  }
+                },
+                {
+                  "key": "input_tokens",
+                  "value": {
+                    "intValue": 213
+                  }
+                },
+                {
+                  "key": "output_tokens",
+                  "value": {
+                    "intValue": 9
+                  }
+                },
+                {
+                  "key": "success",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "request_id",
+                  "value": {
+                    "stringValue": "id_9"
+                  }
+                },
+                {
+                  "key": "stop_reason",
+                  "value": {
+                    "stringValue": "tool_use"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "claude_code.tool.blocked_on_user",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f00000000000000b",
+              "parentSpanId": "f00000000000000c",
+              "kind": 1,
+              "startTimeUnixNano": "1700000000061000000",
+              "endTimeUnixNano": "1700000000063013792",
+              "status": {
+                "code": 0
+              },
+              "attributes": [
+                {
+                  "key": "tool_name",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "tool_name_safe",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "tool_use_id",
+                  "value": {
+                    "stringValue": "id_11"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "id_11"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 2
+                  }
+                }
+              ]
+            },
+            {
+              "name": "claude_code.tool.execution",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f00000000000000d",
+              "parentSpanId": "f00000000000000c",
+              "kind": 1,
+              "startTimeUnixNano": "1700000000063000000",
+              "endTimeUnixNano": "1700000000064372125",
+              "status": {
+                "code": 2,
+                "message": "fixture-error"
+              },
+              "attributes": [
+                {
+                  "key": "tool_name",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "tool_name_safe",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "tool_use_id",
+                  "value": {
+                    "stringValue": "id_11"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "id_11"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "success",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "error",
+                  "value": {
+                    "stringValue": "fixture-error"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "claude_code.tool",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f00000000000000c",
+              "parentSpanId": "f000000000000002",
+              "kind": 1,
+              "startTimeUnixNano": "1700000000061000000",
+              "endTimeUnixNano": "1700000000064451541",
+              "status": {
+                "code": 0
+              },
+              "attributes": [
+                {
+                  "key": "tool_name",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "tool_name_safe",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "fixture-tool-1"
+                  }
+                },
+                {
+                  "key": "file_path",
+                  "value": {
+                    "stringValue": "fixture-path"
+                  }
+                },
+                {
+                  "key": "tool_use_id",
+                  "value": {
+                    "stringValue": "id_11"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "id_11"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 3
+                  }
+                }
+              ]
+            },
+            {
+              "name": "claude_code.llm_request",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f00000000000000e",
+              "parentSpanId": "f000000000000002",
+              "kind": 1,
+              "startTimeUnixNano": "1700000000068000000",
+              "endTimeUnixNano": "1700000000069742375",
+              "status": {
+                "code": 0
+              },
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"private_definition\":\"fixture-tool-1\"}]"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 2
+                  }
+                },
+                {
+                  "key": "input_tokens",
+                  "value": {
+                    "intValue": 213
+                  }
+                },
+                {
+                  "key": "output_tokens",
+                  "value": {
+                    "intValue": 9
+                  }
+                },
+                {
+                  "key": "success",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "request_id",
+                  "value": {
+                    "stringValue": "id_12"
+                  }
+                },
+                {
+                  "key": "stop_reason",
+                  "value": {
+                    "stringValue": "end_turn"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "claude_code.interaction",
+              "traceId": "f0000000000000000000000000000001",
+              "spanId": "f000000000000002",
+              "kind": 1,
+              "startTimeUnixNano": "1699999999898000000",
+              "endTimeUnixNano": "1700000000073317667",
+              "status": {
+                "code": 0
+              },
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "invoke_agent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

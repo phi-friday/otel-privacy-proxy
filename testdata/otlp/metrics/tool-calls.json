@@ -1,0 +1,84 @@
+{
+  "resourceMetrics": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "claude-code"
+            }
+          }
+        ]
+      },
+      "scopeMetrics": [
+        {
+          "metrics": [
+            {
+              "name": "claude_code.token.usage",
+              "unit": "tokens",
+              "sum": {
+                "aggregationTemporality": 1,
+                "isMonotonic": true,
+                "dataPoints": [
+                  {
+                    "asDouble": 852,
+                    "startTimeUnixNano": "1700000000011000000",
+                    "timeUnixNano": "1700000000076000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "input"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "asDouble": 36,
+                    "startTimeUnixNano": "1700000000011000000",
+                    "timeUnixNano": "1700000000076000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "output"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "asDouble": 0,
+                    "startTimeUnixNano": "1700000000011000000",
+                    "timeUnixNano": "1700000000076000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "cacheRead"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "asDouble": 0,
+                    "startTimeUnixNano": "1700000000011000000",
+                    "timeUnixNano": "1700000000076000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "cacheCreation"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

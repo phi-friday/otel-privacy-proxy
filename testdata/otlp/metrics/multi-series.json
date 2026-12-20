@@ -1,0 +1,173 @@
+{
+  "resourceMetrics": [
+    {
+      "scopeMetrics": [
+        {
+          "metrics": [
+            {
+              "name": "claude_code.token.usage",
+              "sum": {
+                "aggregationTemporality": 1,
+                "isMonotonic": true,
+                "dataPoints": [
+                  {
+                    "asDouble": 1283,
+                    "startTimeUnixNano": "1700000000026000000",
+                    "timeUnixNano": "1700000007752000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "input"
+                        }
+                      },
+                      {
+                        "key": "model",
+                        "value": {
+                          "stringValue": "model-a"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "asDouble": 327,
+                    "startTimeUnixNano": "1700000000026000000",
+                    "timeUnixNano": "1700000007752000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "output"
+                        }
+                      },
+                      {
+                        "key": "model",
+                        "value": {
+                          "stringValue": "model-a"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "asDouble": 0,
+                    "startTimeUnixNano": "1700000000026000000",
+                    "timeUnixNano": "1700000007752000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "cacheRead"
+                        }
+                      },
+                      {
+                        "key": "model",
+                        "value": {
+                          "stringValue": "model-a"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "asDouble": 0,
+                    "startTimeUnixNano": "1700000000026000000",
+                    "timeUnixNano": "1700000007752000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "cacheCreation"
+                        }
+                      },
+                      {
+                        "key": "model",
+                        "value": {
+                          "stringValue": "model-a"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "asDouble": 4,
+                    "startTimeUnixNano": "1700000000464000000",
+                    "timeUnixNano": "1700000007752000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "input"
+                        }
+                      },
+                      {
+                        "key": "model",
+                        "value": {
+                          "stringValue": "model-b"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "asDouble": 369,
+                    "startTimeUnixNano": "1700000000464000000",
+                    "timeUnixNano": "1700000007752000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "output"
+                        }
+                      },
+                      {
+                        "key": "model",
+                        "value": {
+                          "stringValue": "model-b"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "asDouble": 3407,
+                    "startTimeUnixNano": "1700000000464000000",
+                    "timeUnixNano": "1700000007752000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "cacheRead"
+                        }
+                      },
+                      {
+                        "key": "model",
+                        "value": {
+                          "stringValue": "model-b"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "asDouble": 3768,
+                    "startTimeUnixNano": "1700000000464000000",
+                    "timeUnixNano": "1700000007752000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "cacheCreation"
+                        }
+                      },
+                      {
+                        "key": "model",
+                        "value": {
+                          "stringValue": "model-b"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

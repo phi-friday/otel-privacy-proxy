@@ -1,0 +1,73 @@
+{
+  "resourceMetrics": [
+    {
+      "scopeMetrics": [
+        {
+          "metrics": [
+            {
+              "name": "claude_code.token.usage",
+              "sum": {
+                "aggregationTemporality": 1,
+                "isMonotonic": true,
+                "dataPoints": [
+                  {
+                    "asDouble": 4,
+                    "startTimeUnixNano": "1700000000001000000",
+                    "timeUnixNano": "1700000002864000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "input"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "asDouble": 332,
+                    "startTimeUnixNano": "1700000000001000000",
+                    "timeUnixNano": "1700000002864000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "output"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "asDouble": 4901,
+                    "startTimeUnixNano": "1700000000001000000",
+                    "timeUnixNano": "1700000002864000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "cacheRead"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "asDouble": 1679,
+                    "startTimeUnixNano": "1700000000001000000",
+                    "timeUnixNano": "1700000002864000000",
+                    "attributes": [
+                      {
+                        "key": "type",
+                        "value": {
+                          "stringValue": "cacheCreation"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+telemetry = false
+
+[install]
+exact = true
+minimumReleaseAge = 259200
+
+[run]
+bun = true
+# Do not echo collector credentials before the CLI can reject them.
+silent = true
+
+[test]
+concurrentTestGlob = "**/*"
