@@ -22,7 +22,7 @@ Claude Code → local proxy (127.0.0.1:4318) → collector (e.g., 127.0.0.1:1431
 ### 1. Start the proxy
 
 From the repository root, build the program and start it, replacing the example URL with **your collector's base URL**.
-The proxy appends paths such as `/v1/logs`. It does not forward authentication headers to the collector.
+The proxy appends paths such as `/v1/logs`. It does not forward authentication headers of telemetry requests to the collector.
 
 ```sh
 make serve ARGS='--forward-to http://127.0.0.1:14318'
@@ -71,7 +71,7 @@ To stop the proxy, press `Ctrl+C` in the terminal where you started it.
 ## Guides
 
 - [Start at login on macOS and verify forwarding](docs/macos.md) · [Troubleshoot HTTP 403 errors](docs/macos.md#troubleshoot-http-403-without-request-bodies)
-- [Set up a local HTTPS certificate](docs/https.md) · [Keep your existing collector domain](docs/https.md#use-the-same-domain-as-the-collector)
+- [Set up a local HTTPS certificate](docs/https.md) · [Keep your existing collector domain](docs/https.md#use-the-same-domain-as-the-collector) · [Trust the CA in browsers](docs/https.md#trust-the-ca-in-browsers)
 - [Redaction rules and alias key management](docs/masking.md) · [Forwarding paths and error responses](docs/masking.md#forwarding-paths-and-error-responses)
 - [Preview token counts without forwarding data](docs/preview.md)
 - [Development and testing (in Korean)](AGENTS.md) · [Replay test samples](testdata/otlp/README.md) · [Capture new samples](docs/fixtures.md)

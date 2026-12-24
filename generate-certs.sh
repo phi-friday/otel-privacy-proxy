@@ -22,8 +22,9 @@ if [[ $config_home != /* ]]; then
   config_home="${HOME:?}/.config"
 fi
 base="$config_home/otel-privacy-proxy"
-ca="$base/ca/root-ca.pem"
-ca_key="$base/ca/root-ca-key.pem"
+ca_dir="$base/ca/$domain"
+ca="$ca_dir/root-ca.pem"
+ca_key="$ca_dir/root-ca-key.pem"
 dir="$base/certs/$domain"
 req=(-x509 -config /dev/null -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -noenc -sha256)
 
@@ -44,16 +45,22 @@ publish() {
 mkdir -p "$base"
 work=$(mktemp -d "$base/.issue.XXXXXXXX")
 shopt -s nullglob
-trap 'rm -f "$work"/*/*.pem; rmdir "$work"/* "$work"' EXIT
+trap 'rm -f "$work"/*/*/*.pem; rmdir "$work"/*/* "$work"/* "$work"' EXIT
+mkdir "$work/ca" "$work/certs"
 
-if [[ ! -d "$base/ca" && ! -d "$base/certs" ]]; then
-  mkdir "$work/ca"
+# Browsers may trust this CA, so its key must be useless for other names. It covers the domain
+# and its subdomains. Names of other types are not limited by that, so IP addresses are excluded.
+if [[ ! -e "$ca_dir" ]]; then
+  mkdir "$work/ca/$domain"
   openssl req "${req[@]}" -days 3650 -subj '/CN=OTel Privacy Proxy Local Root CA' \
     -addext 'basicConstraints=critical,CA:TRUE,pathlen:0' \
     -addext 'keyUsage=critical,keyCertSign,cRLSign' \
+    -addext 'extendedKeyUsage=serverAuth' \
+    -addext "nameConstraints=critical,permitted;DNS:$domain,excluded;IP:0.0.0.0/0.0.0.0,excluded;IP:::/::" \
     -addext 'subjectKeyIdentifier=hash' \
-    -keyout "$work/ca/root-ca-key.pem" -out "$work/ca/root-ca.pem"
-  publish "$work/ca" "$base"
+    -keyout "$work/ca/$domain/root-ca-key.pem" -out "$work/ca/$domain/root-ca.pem"
+  mkdir -p "$base/ca"
+  publish "$work/ca/$domain" "$base/ca"
 fi
 
 # umask only applies to new keys. find -type f also excludes symlinks.
@@ -68,7 +75,7 @@ if (( ${#domain} <= 64 )); then
   subject="/CN=$domain"
 fi
 
-stage="$work/$domain"
+stage="$work/certs/$domain"
 mkdir "$stage"
 openssl req "${req[@]}" -days 365 -subj "$subject" -CA "$ca" -CAkey "$ca_key" \
   -addext 'basicConstraints=critical,CA:FALSE' \
@@ -81,6 +88,7 @@ openssl verify -CAfile "$ca" -purpose sslserver -verify_hostname "$domain" "$sta
 mkdir -p "$base/certs"
 publish "$stage" "$base/certs"
 printf 'Root CA: %s\n' "$ca"
+printf 'Trust it in macOS browsers: make trust DOMAIN=%s\n' "$domain"
 if [[ ${XDG_CONFIG_HOME:-} == /* ]]; then
   printf 'Use the same XDG_CONFIG_HOME when starting the server: %s\n' "$config_home"
 fi

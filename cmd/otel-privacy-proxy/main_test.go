@@ -1,12 +1,18 @@
 package main
 
 import (
+	"crypto/rand"
+	"crypto/tls"
+	"crypto/x509"
 	"errors"
+	"math/big"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/phi-friday/otel-privacy-proxy/internal/otlp"
 	"github.com/phi-friday/otel-privacy-proxy/internal/proxy"
@@ -52,7 +58,7 @@ func TestParseDebug(t *testing.T) {
 }
 
 func TestUnknownCommands(t *testing.T) {
-	for _, args := range [][]string{nil, {"unknown"}, {"capture", "extra"}} {
+	for _, args := range [][]string{nil, {"unknown"}, {"capture", "extra"}, {"trust", "extra"}, {"untrust", "--port", "443"}} {
 		if err := run(t.Context(), args); !errors.Is(err, errUsage) {
 			t.Errorf("run(%q) = %v", args, err)
 		}
@@ -101,5 +107,50 @@ func TestIssuedCertificatesAreSelectedAndLoaded(t *testing.T) {
 	testkit.Must(t, err)
 	if info.Mode() != 0o600 {
 		t.Errorf("key mode = %v", info.Mode())
+	}
+}
+
+func TestIssuedCACanOnlySignItsDomain(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", "")
+	for _, domain := range []string{"first.test", "second.test"} {
+		if status := issue(t, home, domain); status != 0 {
+			t.Fatalf("issue %s = %d", domain, status)
+		}
+	}
+	directory := filepath.Join(home, ".config/otel-privacy-proxy/ca/first.test")
+	ca, err := tls.LoadX509KeyPair(filepath.Join(directory, "root-ca.pem"), filepath.Join(directory, "root-ca-key.pem"))
+	testkit.Must(t, err)
+	roots := x509.NewCertPool()
+	roots.AddCert(ca.Leaf)
+	for name, template := range map[string]*x509.Certificate{
+		"first.test":  {DNSNames: []string{"first.test"}},
+		"second.test": {DNSNames: []string{"second.test"}},
+		"192.0.2.1":   {IPAddresses: []net.IP{net.ParseIP("192.0.2.1")}},
+		"2001:db8::1": {IPAddresses: []net.IP{net.ParseIP("2001:db8::1")}},
+	} {
+		template.SerialNumber = big.NewInt(1)
+		template.NotAfter = time.Now().Add(time.Hour)
+		der, err := x509.CreateCertificate(rand.Reader, template, ca.Leaf, ca.Leaf.PublicKey, ca.PrivateKey)
+		testkit.Must(t, err)
+		leaf, err := x509.ParseCertificate(der)
+		testkit.Must(t, err)
+		_, err = leaf.Verify(x509.VerifyOptions{Roots: roots, DNSName: name})
+		if valid := err == nil; valid != (name == "first.test") {
+			t.Errorf("certificate for %s: %v", name, err)
+		}
+	}
+	// A renewed server certificate must not need a new CA.
+	testkit.Must(t, os.RemoveAll(filepath.Join(home, ".config/otel-privacy-proxy/certs/first.test")))
+	if status := issue(t, home, "first.test"); status != 0 {
+		t.Fatalf("renew = %d", status)
+	}
+	renewed, err := tls.LoadX509KeyPair(
+		filepath.Join(home, ".config/otel-privacy-proxy/certs/first.test/fullchain.pem"),
+		filepath.Join(home, ".config/otel-privacy-proxy/certs/first.test/privkey.pem"),
+	)
+	testkit.Must(t, err)
+	if _, err := renewed.Leaf.Verify(x509.VerifyOptions{Roots: roots, DNSName: "first.test"}); err != nil {
+		t.Errorf("the CA does not match the renewed certificate: %v", err)
 	}
 }

@@ -75,6 +75,12 @@ func (c Config) WithGeneratedCertificate() (Config, error) {
 	return c, nil
 }
 
+// GeneratedCA returns the path of the CA that signed the certificate selected by [Config.WithGeneratedCertificate].
+func (c Config) GeneratedCA() string {
+	base := strings.TrimSuffix(c.Cert, fmt.Sprintf("/certs/%s/fullchain.pem", c.Domain))
+	return fmt.Sprintf("%s/ca/%s/root-ca.pem", base, c.Domain)
+}
+
 func generatedDomains(directory string) ([]string, error) {
 	entries, err := os.ReadDir(directory)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {

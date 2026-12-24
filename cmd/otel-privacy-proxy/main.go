@@ -20,6 +20,7 @@ import (
 const usage = `Usage:
   otel-privacy-proxy serve [--forward-to URL] [--port 443|4318] [--domain NAME [--cert FILE --key FILE]] [--log-preview]
   otel-privacy-proxy install --forward-to URL [--port 443|4318] [--domain NAME [--cert FILE --key FILE]]
+  otel-privacy-proxy trust | untrust [--domain NAME]
   otel-privacy-proxy status | restart | logs [-f] | uninstall
   otel-privacy-proxy debug [--headers] [--logs | --metrics | --traces] [--count N]
   otel-privacy-proxy capture
@@ -50,6 +51,8 @@ func run(ctx context.Context, args []string) error {
 		return debug(ctx, args)
 	case "capture":
 		return captureSamples(ctx, args)
+	case "trust", "untrust":
+		return trust(ctx, name, args)
 	case "install", "logs", "status", "restart", "uninstall", service.CommandRun, service.CommandRunActivated:
 		return manage(ctx, name, args)
 	default:
@@ -113,8 +116,27 @@ func captureSamples(ctx context.Context, args []string) error {
 	return capture.Run(ctx, home, os.Stdout)
 }
 
+func trust(ctx context.Context, name string, args []string) error {
+	domain, err := parseDomain(args)
+	if err != nil {
+		return err
+	}
+	manager, err := newManager()
+	if err != nil {
+		return err
+	}
+	if name == "untrust" {
+		return manager.Untrust(ctx, domain)
+	}
+	return manager.Trust(ctx, domain)
+}
+
+func newManager() (*service.Manager, error) {
+	return service.NewManager(os.Stdin, os.Stdout, os.Stderr, term.IsTerminal(int(os.Stdin.Fd())))
+}
+
 func manage(ctx context.Context, name string, args []string) error {
-	manager, err := service.NewManager(os.Stdin, os.Stdout, os.Stderr, term.IsTerminal(int(os.Stdin.Fd())))
+	manager, err := newManager()
 	if err != nil {
 		return err
 	}

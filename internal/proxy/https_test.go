@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"log"
+	"maps"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -119,6 +120,7 @@ func TestStartupReportsTheLocalMapping(t *testing.T) {
 type tlsCollector struct {
 	received
 
+	respond     http.HandlerFunc
 	options     Options
 	mu          sync.Mutex
 	serverNames []string
@@ -130,8 +132,8 @@ func startTLSCollector(t *testing.T, certificateName string, lookup lookupFunc) 
 	cert, key := testkit.Certificate(t, "", certificateName)
 	certificate, err := tls.LoadX509KeyPair(cert, key)
 	testkit.Must(t, err)
-	c := new(tlsCollector)
-	server := httptest.NewUnstartedServer(c.handler(respondWith(200, `{}`)))
+	c := &tlsCollector{respond: respondWith(200, `{}`)}
+	server := httptest.NewUnstartedServer(c.handler(func(w http.ResponseWriter, r *http.Request) { c.respond(w, r) }))
 	server.Config.ErrorLog = log.New(io.Discard, "", 0)
 	server.TLS = &tls.Config{GetCertificate: func(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
 		c.mu.Lock()
@@ -224,4 +226,166 @@ func TestOtherDomainsUseNormalResolution(t *testing.T) {
 		t.Errorf("status = %d", got)
 	}
 	c.assertDialed(t, "other.example.test:443")
+}
+
+// relay starts a proxy for the collector's own domain and returns its address, client and collector.
+func relay(t *testing.T, forwardTo string, respond http.HandlerFunc) (string, *http.Client, *tlsCollector) {
+	t.Helper()
+	cert, key := testkit.Certificate(t, "", domain)
+	c := startTLSCollector(t, domain, resolveTo("192.0.2.7"))
+	if respond != nil {
+		c.respond = respond
+	}
+	url := serve(t, Config{Port: 443, Domain: domain, Cert: cert, Key: key, ForwardTo: forwardTo}, c.options)
+	client := &http.Client{CheckRedirect: noRedirect, Transport: &http.Transport{
+		DisableKeepAlives: true,
+		TLSClientConfig:   &tls.Config{RootCAs: testkit.Pool(t, cert), ServerName: domain, MinVersion: tls.VersionTLS12},
+	}}
+	return url, client, c
+}
+
+func do(t *testing.T, client *http.Client, method, url, body string, header http.Header) *http.Response {
+	t.Helper()
+	request, err := http.NewRequestWithContext(t.Context(), method, url, strings.NewReader(body))
+	testkit.Must(t, err)
+	request.Host = domain
+	maps.Copy(request.Header, header)
+	response, err := client.Do(request)
+	testkit.Must(t, err)
+	t.Cleanup(func() { _ = response.Body.Close() })
+	return response
+}
+
+func TestSameDomainRelaysOtherPathsUnchanged(t *testing.T) {
+	url, client, c := relay(t, "https://"+domain+"/otlp", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Location", "/login?next=1")
+		w.Header().Set("Set-Cookie", "session=new")
+		w.Header().Set("Cache-Control", "max-age=60")
+		w.WriteHeader(http.StatusFound)
+		_, _ = io.WriteString(w, "original response")
+	})
+	response := do(t, client, http.MethodPut, url+"/api/a%2Fb?q=1;2&x=%zz", "original body", http.Header{
+		"Authorization": {"Bearer token"}, "Cookie": {"session=old"}, "Content-Type": {"text/plain"},
+	})
+	if body := testkit.ReadBody(t, response); response.StatusCode != http.StatusFound || body != "original response" {
+		t.Errorf("response = %d %q", response.StatusCode, body)
+	}
+	for name, want := range map[string]string{
+		"Location": "/login?next=1", "Set-Cookie": "session=new", "Cache-Control": "max-age=60",
+	} {
+		if got := response.Header.Values(name); !slices.Equal(got, []string{want}) {
+			t.Errorf("%s = %q, want %q", name, got, want)
+		}
+	}
+	requests, bodies := c.all()
+	if len(requests) != 1 {
+		t.Fatalf("collector received %d requests", len(requests))
+	}
+	got := requests[0]
+	if got.Method != http.MethodPut || got.RequestURI != "/api/a%2Fb?q=1;2&x=%zz" || got.Host != domain || bodies[0] != "original body" {
+		t.Errorf("request = %s %s %s %q", got.Method, got.Host, got.RequestURI, bodies[0])
+	}
+	if got.Header.Get("Authorization") != "Bearer token" || got.Header.Get("Cookie") != "session=old" {
+		t.Errorf("headers = %v", got.Header)
+	}
+	c.assertDialed(t, "192.0.2.7:443")
+}
+
+func TestTelemetryIsNeverRelayedUnmasked(t *testing.T) {
+	url, client, c := relay(t, "https://"+domain+"/otlp", nil)
+	exporter := http.Header{"User-Agent": {"custom OTel-OTLP-Exporter-JavaScript/0.200.0"}}
+	tests := []struct {
+		method, path string
+		header       http.Header
+		want         int
+	}{
+		{"POST", "/v1/profiles", nil, 404},
+		{"PUT", "/v1/logs", nil, 404},
+		{"GET", "/v1", nil, 404},
+		{"POST", "//v1/logs", nil, 404},
+		{"POST", "/./v1/logs", nil, 404},
+		{"POST", "/x/../v1/logs", nil, 404},
+		{"POST", "/V1/logs", nil, 404},
+		{"POST", "/%5Cv1%5Clogs", nil, 404},
+		{"POST", "/%2Fv1%2Flogs", nil, 404},
+		{"POST", "/v1%252Flogs", nil, 404},
+		{"POST", "/%25", nil, 404},
+		{"POST", "/otlp/v1/logs", nil, 404},
+		{"POST", "/other/v1//traces/", nil, 404},
+		{"POST", "/opentelemetry.proto.collector.logs.v1.LogsService/Export", nil, 404},
+		{"POST", "/logs", exporter, 404},
+		{"POST", "/", http.Header{"Content-Type": {"application/x-protobuf"}}, 404},
+		{"GET", "/preview", nil, 404},
+		{"POST", "//preview", nil, 404},
+		{"POST", "/", http.Header{"Via": {via}}, 508},
+	}
+	for _, test := range tests {
+		response := do(t, client, test.method, url+test.path, privateLog, test.header)
+		if response.StatusCode != test.want {
+			t.Errorf("%s %s = %d, want %d", test.method, test.path, response.StatusCode, test.want)
+		}
+	}
+	if requests, _ := c.all(); len(requests) != 0 {
+		for _, request := range requests {
+			t.Errorf("relayed %s", request.RequestURI)
+		}
+	}
+}
+
+func TestPagesNextToTelemetryPathsAreRelayed(t *testing.T) {
+	url, client, c := relay(t, "https://"+domain, nil)
+	paths := []string{"/", "/v10/logs", "/logs", "/previews", "/api/v1/logs", "/%ED%95%9C"}
+	for _, path := range paths {
+		if got := do(t, client, http.MethodGet, url+path, "", nil).StatusCode; got != http.StatusOK {
+			t.Errorf("%s = %d, want 200", path, got)
+		}
+	}
+	if requests, _ := c.all(); len(requests) != len(paths) {
+		t.Errorf("collector received %d requests", len(requests))
+	}
+}
+
+func TestOnlyTheCollectorsOwnHTTPSDomainIsRelayed(t *testing.T) {
+	for _, forwardTo := range []string{"https://other.example.test", "http://" + domain} {
+		url, client, c := relay(t, forwardTo, nil)
+		if got := do(t, client, http.MethodGet, url+"/", "", nil).StatusCode; got != http.StatusNotFound {
+			t.Errorf("%s = %d, want 404", forwardTo, got)
+		}
+		c.assertDialed(t)
+	}
+}
+
+func TestRelaySupportsUpgradedConnections(t *testing.T) {
+	url, client, _ := relay(t, "https://"+domain, func(w http.ResponseWriter, _ *http.Request) {
+		conn, buffer, err := http.NewResponseController(w).Hijack()
+		if err != nil {
+			return
+		}
+		defer conn.Close()
+		_, _ = io.WriteString(conn, "HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n")
+		_, _ = io.CopyN(conn, buffer, 4)
+	})
+	response := do(t, client, http.MethodGet, url+"/live", "", http.Header{"Connection": {"Upgrade"}, "Upgrade": {"websocket"}})
+	stream, ok := response.Body.(io.ReadWriter)
+	if response.StatusCode != http.StatusSwitchingProtocols || !ok {
+		t.Fatalf("status = %d", response.StatusCode)
+	}
+	_, err := io.WriteString(stream, "ping")
+	testkit.Must(t, err)
+	if got := testkit.ReadBody(t, response); got != "ping" {
+		t.Errorf("echo = %q", got)
+	}
+}
+
+func TestRelayHidesConnectionErrors(t *testing.T) {
+	cert, key := testkit.Certificate(t, "", domain)
+	c := startTLSCollector(t, "other.example.test", resolveTo("192.0.2.9"))
+	url := serve(t, Config{Domain: domain, Cert: cert, Key: key, ForwardTo: "https://" + domain}, c.options)
+	response := send(t, url+"/secret", cert, domain, "secret")
+	if body := testkit.ReadBody(t, response); response.StatusCode != http.StatusBadGateway || body != "" {
+		t.Errorf("response = %d %q", response.StatusCode, body)
+	}
+	if requests, _ := c.all(); len(requests) != 0 {
+		t.Error("relayed to a server with the wrong name")
+	}
 }

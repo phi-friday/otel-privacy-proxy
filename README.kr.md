@@ -22,7 +22,7 @@ Claude Code → 로컬 프록시(127.0.0.1:4318) → 수집기(예: 127.0.0.1:14
 ### 1. 프록시 실행
 
 저장소 루트에서 실행 파일을 빌드하고, 아래 주소를 **실제 수집기의 기본 주소**로 바꿔 실행하세요. `/v1/logs` 같은 경로는 프록시가 붙입니다.
-인증 헤더는 수집기로 전달하지 않습니다.
+텔레메트리 요청의 인증 헤더는 수집기로 전달하지 않습니다.
 
 ```sh
 make serve ARGS='--forward-to http://127.0.0.1:14318'
@@ -71,7 +71,7 @@ Claude Code를 다시 시작하고 민감하지 않은 메시지를 보내 수�
 ## 상황별 안내
 
 - [macOS에서 로그인 시 자동 실행하고 전송 확인하기](docs/macos.kr.md) · [403 오류 진단](docs/macos.kr.md#본문-없이-403-원인-좁히기)
-- [로컬 HTTPS 인증서 설정하기](docs/https.kr.md) · [기존 수집기 도메인 유지하기](docs/https.kr.md#실제-수집기와-같은-도메인-사용)
+- [로컬 HTTPS 인증서 설정하기](docs/https.kr.md) · [기존 수집기 도메인 유지하기](docs/https.kr.md#실제-수집기와-같은-도메인-사용) · [브라우저에서 CA 신뢰하기](docs/https.kr.md#브라우저에서-ca-신뢰)
 - [마스킹 규칙과 별칭 키 관리](docs/masking.kr.md) · [전달 경로와 오류 응답](docs/masking.kr.md#전달-경로와-오류-응답)
 - [외부 전송 없이 토큰 수 확인하기](docs/preview.kr.md)
 - [개발 및 테스트 지침](AGENTS.md) · [테스트 표본 재생](testdata/otlp/README.kr.md) · [새 표본 수집](docs/fixtures.kr.md)

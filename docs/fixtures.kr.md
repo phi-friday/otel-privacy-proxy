@@ -31,7 +31,7 @@ bin/otel-privacy-proxy capture
 ```sh
 (
   cd '<임시 디렉터리>/probe' || exit 1
-  NODE_EXTRA_CA_CERTS="$HOME/.config/otel-privacy-proxy/ca/root-ca.pem" \
+  NODE_EXTRA_CA_CERTS="$HOME/.config/otel-privacy-proxy/ca/<도메인>/root-ca.pem" \
     claude -p --session-id '<새 UUID>' --no-session-persistence --restricted --safe-mode \
     --strict-mcp-config --tools Read --max-turns 3 -- \
     '현재 폴더의 sample.txt만 Read로 한 번 읽고 줄 수만 답하세요. 다른 파일은 읽지 마세요.'

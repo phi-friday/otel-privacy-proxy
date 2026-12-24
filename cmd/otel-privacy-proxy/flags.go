@@ -48,6 +48,13 @@ func parseConfig(args []string) (proxy.Config, error) {
 	return config, nil
 }
 
+func parseDomain(args []string) (string, error) {
+	flags := flag.NewFlagSet("", flag.ContinueOnError)
+	domain := flags.String("domain", "", "")
+	err := parse(flags, args)
+	return *domain, err
+}
+
 func parseDebug(args []string) (service.DebugOptions, error) {
 	var options service.DebugOptions
 	flags := flag.NewFlagSet("", flag.ContinueOnError)

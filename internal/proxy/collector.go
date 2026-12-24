@@ -72,6 +72,11 @@ func isLocal(address netip.Addr) bool {
 	return address.IsLoopback() || address.IsUnspecified()
 }
 
+// sharesDomain reports whether the collector has the domain of the local HTTPS server, which is empty for HTTP.
+func sharesDomain(base *url.URL, domain string) bool {
+	return domain != "" && strings.TrimSuffix(base.Hostname(), ".") == domain
+}
+
 type collector struct {
 	base   *url.URL
 	client *http.Client
@@ -91,7 +96,7 @@ func newCollector(base *url.URL, domain string, options Options) *collector {
 		TLSHandshakeTimeout: forwardTimeout,
 		IdleConnTimeout:     30 * time.Second,
 	}
-	if domain != "" && strings.TrimSuffix(base.Hostname(), ".") == domain {
+	if sharesDomain(base, domain) {
 		transport.DialContext = dialResolved(options.lookupDNS, options.dial)
 	}
 	return &collector{

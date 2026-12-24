@@ -116,7 +116,7 @@ You can check the local HTTPS connection with `/preview` without changing addres
 host=otel.example.com
 port=443
 for ip in 127.0.0.1 '[::1]'; do
-  curl --noproxy '*' --cacert "$HOME/.config/otel-privacy-proxy/ca/root-ca.pem" \
+  curl --noproxy '*' --cacert "$HOME/.config/otel-privacy-proxy/ca/${host}/root-ca.pem" \
     --resolve "${host}:${port}:${ip}" -fsS -w ' %{remote_ip} HTTP %{http_code}\n' \
     -H 'Content-Type: application/json' -d '{"resourceMetrics":[]}' "https://${host}:${port}/preview"
 done

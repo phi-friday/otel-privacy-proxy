@@ -87,6 +87,8 @@ func (s *sandbox) fakeRun(ctx context.Context, c command) (result, error) {
 			return result{stdout: "\tstate = spawn scheduled\n\tlast exit code = 1\n"}, nil
 		}
 		return result{stdout: "\tstate = running\n\tpid = " + s.pid + "\n\tenvironment = secret\n"}, nil
+	case security:
+		return result{}, nil // Never touch the real trust settings.
 	case systemLog:
 		return result{stderr: s.logHelp, code: 64}, nil
 	default:
@@ -579,5 +581,59 @@ func TestRunFailuresAreSafeForThePublicLog(t *testing.T) {
 				t.Errorf("events = %q", s.commands)
 			}
 		})
+	}
+}
+
+// issueCA issues the certificate of the sandbox with the real script and returns its CA.
+func (s *sandbox) issueCA(t *testing.T) string {
+	t.Helper()
+	cmd := exec.CommandContext(t.Context(), "../../generate-certs.sh", testDomain)
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("issue: %v: %s", err, output)
+	}
+	return filepath.Join(s.home, ".config/otel-privacy-proxy/ca", testDomain, "root-ca.pem")
+}
+
+func TestTrustRegistersOnlyTheIssuedCAForTLS(t *testing.T) {
+	s := newSandbox(t)
+	ca := s.issueCA(t)
+	keychain := filepath.Join(s.home, "Library/Keychains/login.keychain-db")
+	testkit.Must(t, s.Trust(t.Context(), ""))
+	if want := "/usr/bin/security add-trusted-cert -r trustRoot -p ssl -k " + keychain + " " + ca; !slices.Equal(s.commands, []string{want}) {
+		t.Errorf("commands = %q, want %q", s.commands, want)
+	}
+	output, err := exec.CommandContext(t.Context(), "openssl", "x509", "-in", ca, "-noout", "-fingerprint", "-sha256").Output()
+	testkit.Must(t, err)
+	_, fingerprint, _ := strings.Cut(strings.TrimSpace(string(output)), "=")
+	s.commands = nil
+	testkit.Must(t, s.Untrust(t.Context(), testDomain))
+	want := "/usr/bin/security delete-certificate -Z " + strings.ReplaceAll(fingerprint, ":", "") + " -t " + keychain
+	if !slices.Equal(s.commands, []string{want}) {
+		t.Errorf("commands = %q, want %q", s.commands, want)
+	}
+}
+
+func TestTrustReportsRefusal(t *testing.T) {
+	s := newSandbox(t)
+	s.issueCA(t)
+	s.exit["/usr/bin/security"] = 1
+	assertError(t, s.Trust(t.Context(), testDomain), "not trusted")
+	assertError(t, s.Untrust(t.Context(), testDomain), "cannot remove")
+}
+
+func TestTrustRefusesOtherCAs(t *testing.T) {
+	s := newSandbox(t)
+	assertError(t, s.Trust(t.Context(), ""), "no certificate")
+	assertError(t, s.Trust(t.Context(), "missing.test"), "no certificate")
+	cert, _ := s.certificate(t)
+	assertError(t, s.Trust(t.Context(), ""), "reissue") // Issued before each domain had its own CA.
+	directory := filepath.Join(s.home, ".config/otel-privacy-proxy/ca", testDomain)
+	testkit.Must(t, os.MkdirAll(directory, 0o700))
+	data, err := os.ReadFile(cert)
+	testkit.Must(t, err)
+	testkit.Must(t, os.WriteFile(filepath.Join(directory, "root-ca.pem"), data, 0o600))
+	assertError(t, s.Trust(t.Context(), ""), "reissue") // Can sign any domain.
+	if s.ran("security") {
+		t.Errorf("commands = %q", s.commands)
 	}
 }

@@ -4,7 +4,7 @@ BIN := bin/otel-privacy-proxy
 ARGS ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help build check fmt lint test cert serve install uninstall status restart logs debug capture
+.PHONY: help build check fmt lint test cert trust untrust serve install uninstall status restart logs debug capture
 
 help: ## Show this help
 	@awk -F ':.*## ' '/^[a-z]+:.*## / { printf "  make %-10s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -26,6 +26,12 @@ test: ## Run the tests
 
 cert: ## Issue a local certificate: make cert DOMAIN=otel.example.test
 	@./generate-certs.sh $(DOMAIN)
+
+trust: build ## Trust the local CA in macOS browsers. DOMAIN is needed only with several certificates
+	@$(BIN) trust $(if $(DOMAIN),--domain $(DOMAIN))
+
+untrust: build ## Remove the local CA from the login keychain
+	@$(BIN) untrust $(if $(DOMAIN),--domain $(DOMAIN))
 
 serve: build ## Run the proxy in this terminal
 	@$(BIN) serve $(ARGS)

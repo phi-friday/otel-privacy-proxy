@@ -56,7 +56,8 @@ type Proxy struct {
 	config      Config
 	options     Options
 	credentials *Credentials
-	collector   *collector // nil in preview-only mode.
+	collector   *collector   // nil in preview-only mode.
+	relay       http.Handler // nil unless the collector shares the domain of this proxy.
 	alias       otlp.Alias
 	server      *http.Server
 	previews    atomic.Int64
@@ -118,6 +119,10 @@ func (p *Proxy) connect() error {
 		return err
 	}
 	p.collector = newCollector(target, domain, p.options)
+	// Never relay credentials that a client sent over HTTPS to a plain HTTP server.
+	if target.Scheme == "https" && sharesDomain(target, domain) {
+		p.relay = newRelay(p.collector)
+	}
 	return nil
 }
 
@@ -194,6 +199,14 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusMisdirectedRequest)
 		return
 	}
+	if p.relay != nil && !isReserved(r) {
+		if isLooped(r) {
+			w.WriteHeader(http.StatusLoopDetected)
+			return
+		}
+		p.relay.ServeHTTP(w, r)
+		return
+	}
 	w.Header().Set("Cache-Control", "no-store")
 	name, isSignal := strings.CutPrefix(r.URL.Path, "/v1/")
 	signal, known := otlp.ParseSignal(name)
@@ -216,6 +229,10 @@ func (p *Proxy) isExpectedHost(r *http.Request) bool {
 	}
 	local, ok := r.Context().Value(http.LocalAddrContextKey).(*net.TCPAddr)
 	return ok && host == fmt.Sprintf("%s:%d", p.credentials.Hostname, local.Port)
+}
+
+func isLooped(r *http.Request) bool {
+	return strings.Contains(strings.Join(r.Header.Values("Via"), ","), via)
 }
 
 func readJSON(w http.ResponseWriter, r *http.Request) (body []byte, status int) {
@@ -261,7 +278,7 @@ func (p *Proxy) preview(w http.ResponseWriter, r *http.Request) {
 }
 
 func (p *Proxy) export(w http.ResponseWriter, r *http.Request, signal otlp.Signal) {
-	if strings.Contains(strings.Join(r.Header.Values("Via"), ","), via) {
+	if isLooped(r) {
 		writeError(w, http.StatusLoopDetected)
 		return
 	}

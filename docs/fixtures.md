@@ -31,7 +31,7 @@ Set `NODE_EXTRA_CA_CERTS` to the `Root CA` path shown when [generating a certifi
 ```sh
 (
   cd '<temporary directory>/probe' || exit 1
-  NODE_EXTRA_CA_CERTS="$HOME/.config/otel-privacy-proxy/ca/root-ca.pem" \
+  NODE_EXTRA_CA_CERTS="$HOME/.config/otel-privacy-proxy/ca/<domain>/root-ca.pem" \
     claude -p --session-id '<new UUID>' --no-session-persistence --restricted --safe-mode \
     --strict-mcp-config --tools Read --max-turns 3 -- \
     'Use Read once on sample.txt in the current directory. Report only the line count. Do not read any other files.'

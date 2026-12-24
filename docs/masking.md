@@ -54,6 +54,8 @@ For example, with `--forward-to https://collector.example/otlp`, `POST /v1/logs`
 - Successful collector responses, including partial success, are returned. Collector errors are returned as an HTTP status code and a generic error message; `Retry-After` is preserved for `429` and `503`. Responses compressed with anything other than gzip become `502`. The original error body is not returned.
 - Connection failures, redirects, and timeouts before a response starts (10 seconds) return `502`. If the timeout is exceeded during a response, the connection is closed. The proxy uses the `Via` header to detect forwarding loops and rejects looped requests with `508`. The proxy does not store or retry requests.
 
+An HTTPS proxy that uses the collector’s domain [relays requests other than telemetry to the actual server](https.md#web-pages-and-apis-on-the-same-domain), including authentication headers. Redaction and the limits above do not apply to those requests.
+
 ## Console and debug output
 
 When you run the proxy from a terminal, it never prints the bodies or headers of forwarded requests, even with `--log-preview`.
