@@ -23,7 +23,7 @@ From the repository root, run this once per domain with OpenSSL 3 or later.
 Stop the existing proxy, replace the collector address below with the actual address, and run the command. If you generated a certificate for only one domain, you can omit `--domain`.
 
 ```sh
-bun src/server.ts --domain otel.example.test --forward-to http://127.0.0.1:14318
+bin/otel-privacy-proxy serve --domain otel.example.test --forward-to http://127.0.0.1:14318
 ```
 
 Check that the startup log shows `[OK] otel.example.test → 127.0.0.1`. **If you see `[WARN]`**, fix name resolution and restart before sending real data.
@@ -77,7 +77,7 @@ Replace `otel.example.com` in the examples below with the collector’s dedicate
 3. If Claude Code’s address is `https://otel.example.com`, run the proxy on local port `443`. If you do not have permission to listen on that port, use [HTTPS socket activation on port 443](macos.md#https-socket-activation-on-port-443) on macOS, or change **both** Claude Code’s address and the proxy listening port to `4318`.
 
 ```sh
-bun src/server.ts --domain otel.example.com --port 443 --forward-to https://otel.example.com
+bin/otel-privacy-proxy serve --domain otel.example.com --port 443 --forward-to https://otel.example.com
 ```
 
 Check that the startup log shows `[OK] otel.example.com → 127.0.0.1`, then [restart Claude Code with the CA applied](#configure-claude-code-to-trust-the-ca). `[WARN]` means other addresses are mixed in or the name cannot be resolved. The proxy continues running, but do not send original data until you fix the configuration, restart the proxy, and verify it.
@@ -94,8 +94,8 @@ If a domain selected automatically or specified with `--domain` matches the host
 ## Certificate selection and storage
 
 - If you haven’t generated any certificates and don’t supply TLS arguments, the proxy uses HTTP.
-- If there are multiple domains, the proxy does not choose one automatically. Specify a domain, for example `bun src/server.ts --domain otel.example.test`. Add `--forward-to` to enable forwarding.
-- A separate certificate takes precedence over automatic selection when all three arguments are provided, for example `--domain otel.example.test --cert /path/fullchain.pem --key /path/privkey.pem`. Set `--cert` to a PEM chain that starts with the server certificate, and `--key` to an unencrypted PEM private key. Bun 1.4.5 cannot read RSA-PSS-only private keys. If you use one, reissue the certificate with a supported key, such as the P-256 key used by the certificate script.
+- If there are multiple domains, the proxy does not choose one automatically. Specify a domain, for example `bin/otel-privacy-proxy serve --domain otel.example.test`. Add `--forward-to` to enable forwarding.
+- A separate certificate takes precedence over automatic selection when all three arguments are provided, for example `--domain otel.example.test --cert /path/fullchain.pem --key /path/privkey.pem`. Set `--cert` to a PEM chain that starts with the server certificate, and `--key` to an unencrypted PEM private key. RSA-PSS-only private keys are not supported. If you use one, reissue the certificate with a supported key, such as the P-256 key used by the certificate script.
 - If the selected certificate or key is missing or the pair doesn’t match, the proxy refuses to start rather than falling back to HTTP. The domain must match a DNS SAN in the certificate. Other `Host` values are rejected with `421`.
 
 **Storage location:** The default path is `~/.config/otel-privacy-proxy/`. The certificate script stores the root CA in `ca/` and server certificates and keys in `certs/<domain>/`. The server reads only `certs/`. To use another location, set `XDG_CONFIG_HOME` to the same absolute path when issuing the certificate and running the proxy. The base path is `$XDG_CONFIG_HOME/otel-privacy-proxy/`.

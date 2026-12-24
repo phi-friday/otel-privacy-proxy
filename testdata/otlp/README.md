@@ -5,7 +5,7 @@
 Run this command from the repository root to replay saved OTLP/HTTP JSON. You don’t need an account or a collector.
 
 ```sh
-bun test src/otlp.test.ts -t 'Claude Code tool calls'
+go test ./internal/otlp -run TestToolCallSamples -v
 ```
 
 | Sample                                                | Behavior verified                                                                                                         |
@@ -16,6 +16,6 @@ bun test src/otlp.test.ts -t 'Claude Code tool calls'
 | `metrics/tool-calls.json`, `metrics/token-types.json` | Distinguishes input, output, cache-read, and cache-creation tokens.                                                       |
 | `metrics/multi-series.json`                           | Aggregates tokens by type across multiple time series.                                                                    |
 
-Samples are test inputs. Expected values are defined separately in the [test code](../../src/otlp.test.ts).
+Samples are test inputs. Expected values are defined separately in the [test code](../../internal/otlp/samples_test.go).
 
 [Capture new samples](../../docs/fixtures.md)

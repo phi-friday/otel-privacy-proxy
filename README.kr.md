@@ -10,8 +10,8 @@ Claude Code의 로그·메트릭·트레이스가 OpenTelemetry 수집기로 전
 
 ## 빠른 시작
 
-[Bun 1.4.5](https://bun.sh/)와 **압축하지 않은 OTLP/HTTP JSON**을 받는 수집기가 필요합니다.
-별도 패키지 설치 없이 실행할 수 있습니다. 수집기가 없다면 [외부 전송 없이 토큰 수만 확인](docs/preview.kr.md)할 수도 있습니다.
+[Go 1.27.5](https://go.dev/dl/)와 **압축하지 않은 OTLP/HTTP JSON**을 받는 수집기가 필요합니다.
+macOS에서는 Xcode Command Line Tools도 필요합니다. 수집기가 없다면 [외부 전송 없이 토큰 수만 확인](docs/preview.kr.md)할 수도 있습니다.
 
 아래 예시는 로컬 인증서가 없을 때 쓰는 HTTP 설정입니다. 이미 인증서를 발급했다면 [HTTPS 설정](docs/https.kr.md)을 따르세요.
 
@@ -21,12 +21,15 @@ Claude Code → 로컬 프록시(127.0.0.1:4318) → 수집기(예: 127.0.0.1:14
 
 ### 1. 프록시 실행
 
-저장소 루트에서 아래 주소를 **실제 수집기의 기본 주소**로 바꿔 실행하세요. `/v1/logs` 같은 경로는 프록시가 붙입니다.
+저장소 루트에서 실행 파일을 빌드하고, 아래 주소를 **실제 수집기의 기본 주소**로 바꿔 실행하세요. `/v1/logs` 같은 경로는 프록시가 붙입니다.
 인증 헤더는 수집기로 전달하지 않습니다.
 
 ```sh
-bun src/server.ts --forward-to http://127.0.0.1:14318
+make serve ARGS='--forward-to http://127.0.0.1:14318'
 ```
+
+`make`만 실행하면 인증서 발급(`make cert`), 서비스 설치(`make install`) 등 모든 명령을 볼 수 있습니다. 옵션은 `ARGS`로 넘깁니다.
+상세 문서의 `bin/otel-privacy-proxy <명령> <옵션>`은 `make <명령> ARGS='<옵션>'`과 같습니다. 실행 파일은 `make build`로 만듭니다.
 
 ### 2. 테스트 로그로 마스킹 확인
 

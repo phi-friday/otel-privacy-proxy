@@ -10,8 +10,8 @@ See [what the proxy redacts and forwards](docs/masking.md) for details.
 
 ## Quick start
 
-You'll need [Bun 1.4.5](https://bun.sh/) and a collector that accepts **uncompressed OTLP/HTTP JSON**.
-You don't need to install any packages. If you don't have a collector, you can [preview token counts without forwarding data](docs/preview.md).
+You'll need [Go 1.27.5](https://go.dev/dl/) and a collector that accepts **uncompressed OTLP/HTTP JSON**.
+On macOS, you also need the Xcode Command Line Tools. If you don't have a collector, you can [preview token counts without forwarding data](docs/preview.md).
 
 The example below uses HTTP without a local certificate. If you already have a certificate, follow the [HTTPS setup guide](docs/https.md) instead.
 
@@ -21,12 +21,15 @@ Claude Code → local proxy (127.0.0.1:4318) → collector (e.g., 127.0.0.1:1431
 
 ### 1. Start the proxy
 
-Run this command from the repository root, replacing the example URL with **your collector's base URL**.
+From the repository root, build the program and start it, replacing the example URL with **your collector's base URL**.
 The proxy appends paths such as `/v1/logs`. It does not forward authentication headers to the collector.
 
 ```sh
-bun src/server.ts --forward-to http://127.0.0.1:14318
+make serve ARGS='--forward-to http://127.0.0.1:14318'
 ```
+
+Run `make` on its own to list every command, such as `make cert` for certificates and `make install` for the service. Pass options in `ARGS`.
+`bin/otel-privacy-proxy <command> <options>` in the guides is the same as `make <command> ARGS='<options>'`. `make build` creates the executable.
 
 ### 2. Verify redaction with a test log
 

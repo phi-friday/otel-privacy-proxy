@@ -1,0 +1,49 @@
+version: '2'
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - errname
+    - errorlint
+    - exptostd
+    - gocritic
+    - gosec
+    - misspell
+    - modernize
+    - nilerr
+    - noctx
+    - nolintlint
+    - revive
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - usetesting
+    - wastedassign
+  settings:
+    gosec:
+      excludes:
+        - G204 # Only fixed system tools run, and always without a shell.
+        - G304 # Certificate, key and lock paths come from the local user by design.
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    presets:
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters: [bodyclose, gosec, noctx] # Test helpers close bodies with t.Cleanup.
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/phi-friday/otel-privacy-proxy
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

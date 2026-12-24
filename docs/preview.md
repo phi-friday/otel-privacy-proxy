@@ -12,7 +12,7 @@ If the proxy is already running, leave it running and go to step 2. The proxy ne
 Start from the repository root. The default address is `http://127.0.0.1:4318`; press `Ctrl+C` to stop the server.
 
 ```sh
-bun src/server.ts
+bin/otel-privacy-proxy serve
 ```
 
 Without `--forward-to`, the server accepts only `/preview`; standard OTLP paths return `404`.
@@ -52,7 +52,7 @@ The original request may expose sensitive information. Use this option **only wi
 If you started the preview server from a terminal, restart it with the same options, including any `--domain` and `--port` values, and add only `--log-preview`.
 
 ```sh
-bun src/server.ts --log-preview
+bin/otel-privacy-proxy serve --log-preview
 ```
 
 For example, sending an empty metric list produces the following output:
@@ -69,6 +69,6 @@ Console output may remain in terminal history or in redirected files. The server
 ## Aggregation and errors
 
 - The proxy counts only tokens in the current request whose `type` is `input`, `output`, `cacheRead`, or `cacheCreation`. It ignores other metrics and unknown types. It does not convert cumulative counts to deltas or combine counts across requests.
-- `400`: Invalid JSON or token count, or a value exceeds the safe integer range.
+- `400`: Invalid JSON or token count, duplicate keys, or a value exceeds the safe integer range.
 - `413`: The body exceeds 1 MiB.
 - `415`: Only uncompressed `application/json` requests are supported.

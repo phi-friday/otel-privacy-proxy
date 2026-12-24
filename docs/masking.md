@@ -29,7 +29,7 @@ For tool, prompt, and API body events, the proxy distinguishes content from meas
 Other service, instrumentation-scope, and metric names are replaced with aliases because they may contain repository names. A repository name attached to the same resource or instrumentation scope uses the same alias across all three signals.
 
 For example, tool metrics may show `Read → tool_a81f…`, `Write → tool_b392…`, then `Read → tool_a81f…` (shortened for display).
-Per-tool aggregation remains possible, but dashboards that filter by the original names must be updated. Unregistered categories may be redacted so they cannot be distinguished. See [src/otlp.ts](../src/otlp.ts) for the complete rules.
+Per-tool aggregation remains possible, but dashboards that filter by the original names must be updated. Unregistered categories may be redacted so they cannot be distinguished. See [internal/otlp](../internal/otlp) for the complete rules.
 
 ## Stable aliases and key management
 
@@ -51,7 +51,7 @@ Pass only an HTTP(S) base URL to `--forward-to`. Do not include a signal path, c
 For example, with `--forward-to https://collector.example/otlp`, `POST /v1/logs` is sent to `https://collector.example/otlp/v1/logs`. `/v1/metrics` and `/v1/traces` work the same way.
 
 - The collector must also accept **uncompressed OTLP/HTTP JSON**. Requests are limited to 1 MiB each; gRPC and Protobuf are not supported. Original headers, including authentication information, are not forwarded, and redirects are not followed.
-- Successful collector responses, including partial success, are returned. Collector errors are returned as an HTTP status code and a generic error message; `Retry-After` is preserved for `429` and `503`. The original error body is not returned.
+- Successful collector responses, including partial success, are returned. Collector errors are returned as an HTTP status code and a generic error message; `Retry-After` is preserved for `429` and `503`. Responses compressed with anything other than gzip become `502`. The original error body is not returned.
 - Connection failures, redirects, and timeouts before a response starts (10 seconds) return `502`. If the timeout is exceeded during a response, the connection is closed. The proxy uses the `Via` header to detect forwarding loops and rejects looped requests with `508`. The proxy does not store or retry requests.
 
 ## Console and debug output

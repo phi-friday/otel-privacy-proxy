@@ -23,7 +23,7 @@ Claude Code와 프록시 사이를 HTTPS로 연결하는 방법입니다. 프록
 기존 프록시를 종료하고 아래 수집기 주소를 실제 주소로 바꿔 실행하세요. 발급한 도메인이 하나면 `--domain`을 생략할 수 있습니다.
 
 ```sh
-bun src/server.ts --domain otel.example.test --forward-to http://127.0.0.1:14318
+bin/otel-privacy-proxy serve --domain otel.example.test --forward-to http://127.0.0.1:14318
 ```
 
 시작 로그에 `[OK] otel.example.test → 127.0.0.1`이 나오는지 확인하세요. **`[WARN]`이 나오면** 실제 데이터를 보내기 전에 이름 해석을 수정하고 다시 시작하세요.
@@ -77,7 +77,7 @@ grep -Eo 'CA certs: Appended extra certificates from NODE_EXTRA_CA_CERTS|First (
 3. Claude Code의 주소가 `https://otel.example.com`이면 로컬 `443` 포트에서 실행하세요. 수신 권한이 없다면 macOS에서 [HTTPS 443 소켓 활성화](macos.kr.md#https-443-소켓-활성화)를 사용하거나 Claude Code의 주소와 프록시 수신 포트를 **둘 다** `4318`로 변경하세요.
 
 ```sh
-bun src/server.ts --domain otel.example.com --port 443 --forward-to https://otel.example.com
+bin/otel-privacy-proxy serve --domain otel.example.com --port 443 --forward-to https://otel.example.com
 ```
 
 시작 로그에 `[OK] otel.example.com → 127.0.0.1`이 표시되는지 확인한 뒤 [CA를 적용해 Claude Code를 다시 시작하세요](#claude-code에-ca-적용). `[WARN]`은 다른 주소가 섞여 있거나 이름을 확인할 수 없다는 뜻입니다. 프록시는 계속 실행되지만, 설정을 수정하고 프록시를 다시 시작해 확인하기 전에는 원본 데이터를 보내지 마세요.
@@ -94,8 +94,8 @@ bun src/server.ts --domain otel.example.com --port 443 --forward-to https://otel
 ## 인증서 선택과 저장 위치
 
 - 발급한 도메인이 없고 TLS 인자도 없으면 HTTP로 실행합니다.
-- 도메인이 여러 개면 자동으로 고르지 않습니다. `bun src/server.ts --domain otel.example.test`처럼 도메인만 지정하세요. 전달하려면 `--forward-to`를 추가하세요.
-- 별도 인증서는 `--domain otel.example.test --cert /path/fullchain.pem --key /path/privkey.pem`처럼 세 인자를 함께 주면 자동 선택보다 우선합니다. `--cert`에는 서버 인증서부터 시작하는 PEM 체인, `--key`에는 암호화되지 않은 PEM 개인키를 지정하세요. Bun 1.4.5는 RSA-PSS 전용 개인키를 읽지 못합니다. 해당 키를 사용했다면 발급 스크립트가 사용하는 P-256 등 지원되는 키로 인증서를 다시 발급하세요.
+- 도메인이 여러 개면 자동으로 고르지 않습니다. `bin/otel-privacy-proxy serve --domain otel.example.test`처럼 도메인만 지정하세요. 전달하려면 `--forward-to`를 추가하세요.
+- 별도 인증서는 `--domain otel.example.test --cert /path/fullchain.pem --key /path/privkey.pem`처럼 세 인자를 함께 주면 자동 선택보다 우선합니다. `--cert`에는 서버 인증서부터 시작하는 PEM 체인, `--key`에는 암호화되지 않은 PEM 개인키를 지정하세요. RSA-PSS 전용 개인키는 지원하지 않습니다. 해당 키를 사용했다면 발급 스크립트가 사용하는 P-256 등 지원되는 키로 인증서를 다시 발급하세요.
 - 선택한 인증서나 키가 없거나 서로 맞지 않으면 HTTP로 전환하지 않고 시작을 거부합니다. 도메인은 인증서의 DNS SAN에 해당해야 합니다. 다른 `Host`는 `421`로 거부합니다.
 
 **저장 위치:** 기본 경로는 `~/.config/otel-privacy-proxy/`입니다. 발급 스크립트는 `ca/`에 루트 CA를, `certs/<도메인>/`에 서버 인증서와 키를 저장합니다. 서버는 `certs/`만 읽습니다. 다른 위치를 쓰려면 인증서 발급과 프록시 실행 시 같은 절대 경로로 `XDG_CONFIG_HOME`을 설정하세요. 이때 기준 경로는 `$XDG_CONFIG_HOME/otel-privacy-proxy/`입니다.

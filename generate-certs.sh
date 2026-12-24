@@ -84,6 +84,6 @@ printf 'Root CA: %s\n' "$ca"
 if [[ ${XDG_CONFIG_HOME:-} == /* ]]; then
   printf 'Use the same XDG_CONFIG_HOME when starting the server: %s\n' "$config_home"
 fi
-printf 'Start: bun src/server.ts --domain %s\n' "$domain"
-printf 'With only one domain: bun src/server.ts\n'
+printf 'Start: bin/otel-privacy-proxy serve --domain %s\n' "$domain"
+printf 'With only one domain: bin/otel-privacy-proxy serve\n'
 printf 'Optional manual paths:\n--cert %s\n--key %s\n' "$dir/fullchain.pem" "$dir/privkey.pem"

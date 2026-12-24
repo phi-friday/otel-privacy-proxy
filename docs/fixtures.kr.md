@@ -4,11 +4,11 @@
 
 [기존 표본 재생](../testdata/otlp/README.kr.md)에는 실제 계정이 필요 없습니다. 새 표본을 수집하면 Claude Code 사용량이 발생합니다.
 
-[수집 도구](../src/capture.ts)는 마스킹된 데이터에서 표본을 선별합니다. 기존 수집기로의 전송은 계속됩니다.
+[수집 도구](../internal/capture)는 마스킹된 데이터에서 표본을 선별합니다. 기존 수집기로의 전송은 계속됩니다.
 
 ## 1. 프록시 연결 확인
 
-저장소 루트에서 `./service.sh status`로 [macOS 서비스](macos.kr.md)가 실행 중인지 확인하세요.
+저장소 루트에서 `bin/otel-privacy-proxy status`로 [macOS 서비스](macos.kr.md)가 실행 중인지 확인하세요.
 수집기 도메인은 프록시가 수신하는 루프백 주소로만 해석되어야 합니다.
 
 [실제 수신 포트에서 로컬 CA와 `/preview` 응답](macos.kr.md#ipv4와-ipv6-수신-확인)을 검증하세요.
@@ -17,7 +17,7 @@ IPv4 전용이면 `127.0.0.1`만, 이중 스택이면 `::1`도 확인하세요.
 ## 2. 첫 번째 터미널에서 수집 시작
 
 ```sh
-bun src/capture.ts
+bin/otel-privacy-proxy capture
 ```
 
 `Ready: <새 UUID> <임시 디렉터리>`가 나오면 이 터미널을 열어 두세요. 아직 모델을 호출하지 않은 상태입니다.

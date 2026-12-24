@@ -12,7 +12,7 @@
 새로 시작할 때는 저장소 루트에서 실행하세요. 기본 주소는 `http://127.0.0.1:4318`이며, 종료할 때는 `Ctrl+C`를 누르세요.
 
 ```sh
-bun src/server.ts
+bin/otel-privacy-proxy serve
 ```
 
 `--forward-to`를 생략하면 `/preview`만 받으며 표준 OTLP 경로는 `404`를 반환합니다.
@@ -52,7 +52,7 @@ JSON
 직접 실행한 미리보기 서버를 다시 시작할 때는 `--domain`, `--port` 등 기존 옵션을 유지하고 `--log-preview`만 추가하세요.
 
 ```sh
-bun src/server.ts --log-preview
+bin/otel-privacy-proxy serve --log-preview
 ```
 
 예를 들어 빈 메트릭 목록을 전송하면 다음과 같이 표시됩니다.
@@ -69,6 +69,6 @@ bun src/server.ts --log-preview
 ## 집계 기준과 오류
 
 - 현재 요청 안에서 `type`이 `input`, `output`, `cacheRead`, `cacheCreation`인 토큰만 합산합니다. 다른 메트릭과 알 수 없는 종류는 제외합니다. 누적값을 증분으로 바꾸거나 요청 간 합산하지 않습니다.
-- `400`: JSON 형식이나 토큰 수가 잘못됐거나 안전한 정수 범위를 넘었습니다.
+- `400`: JSON 형식이나 토큰 수가 잘못됐거나, 키가 중복됐거나, 안전한 정수 범위를 넘었습니다.
 - `413`: 본문이 1 MiB를 초과했습니다.
 - `415`: 압축하지 않은 `application/json` 요청만 지원합니다.

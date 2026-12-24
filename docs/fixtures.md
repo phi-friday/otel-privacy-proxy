@@ -4,11 +4,11 @@
 
 [Replaying existing samples](../testdata/otlp/README.md) does not require a real account. Capturing new samples counts toward your Claude Code usage.
 
-The [capture tool](../src/capture.ts) selects samples from redacted data. Forwarding to the existing collector continues.
+The [capture tool](../internal/capture) selects samples from redacted data. Forwarding to the existing collector continues.
 
 ## 1. Check the proxy connection
 
-From the repository root, check that the [macOS service](macos.md) is running with `./service.sh status`.
+From the repository root, check that the [macOS service](macos.md) is running with `bin/otel-privacy-proxy status`.
 The collector domain must resolve only to loopback addresses on which the proxy listens.
 
 [Check the local CA and `/preview` response on the actual listening port](macos.md#check-ipv4-and-ipv6-listeners).
@@ -17,7 +17,7 @@ For IPv4-only, check `127.0.0.1` only; for dual-stack, check `::1` too.
 ## 2. Start capture in the first terminal
 
 ```sh
-bun src/capture.ts
+bin/otel-privacy-proxy capture
 ```
 
 When `Ready: <new UUID> <temporary directory>` appears, leave this terminal open. No model has been called yet.
